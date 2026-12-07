@@ -8,7 +8,6 @@
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.08);
-      --glass-bg-strong: rgba(255, 255, 255, 0.14);
       --glass-border: rgba(255, 255, 255, 0.18);
     }
 
@@ -90,7 +89,7 @@
 </head>
 <body class="text-white h-dvh flex flex-col overflow-hidden select-none">
 
-  <!-- Barre supérieure épurée style iOS -->
+  <!-- Barre supérieure épurée -->
   <header class="shrink-0 px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2 z-20">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-9 h-9 rounded-2xl apple-glass flex items-center justify-center font-bold text-emerald-300 text-base shrink-0">
@@ -103,16 +102,15 @@
             Prêt
           </span>
         </div>
-        <p class="text-[11px] text-white/55 truncate">Dakar • Studio & Robot IA</p>
+        <p class="text-[11px] text-white/55 truncate">Studio Créatif & Robot IA</p>
       </div>
     </div>
 
-    <!-- Seulement 2 actions principales en haut -->
     <div class="flex items-center gap-2 shrink-0">
       <button
         id="btnToggleView"
         type="button"
-        class="px-3 py-1.5 rounded-full apple-glass text-xs font-medium text-white/90 active:scale-95 transition"
+        class="px-3.5 py-1.5 rounded-full apple-glass text-xs font-semibold text-white active:scale-95 transition"
       >
         Aperçu
       </button>
@@ -127,7 +125,7 @@
     </div>
   </header>
 
-  <!-- Panneau Réglages & Crédits (repliable pour garder l'écran propre) -->
+  <!-- Panneau Réglages & Crédits -->
   <div id="menuDrawer" class="hidden fixed inset-x-3.5 top-14 z-30 rounded-3xl apple-glass p-4 space-y-3">
     <div class="flex items-center justify-between">
       <div>
@@ -161,7 +159,7 @@
     <!-- VUE 1 : Robot grand & expressif + Bulles transparentes -->
     <section id="chatSection" class="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
 
-      <!-- Scène Robot agrandie style compagnon Apple -->
+      <!-- Scène Robot -->
       <div id="robotCard" class="shrink-0 rounded-[28px] apple-glass px-4 py-3 flex items-center gap-4 relative overflow-hidden">
         <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center">
           <div id="speakingPulse" class="hidden voice-ring absolute inset-2 rounded-full border-2 border-emerald-400/60"></div>
@@ -177,30 +175,22 @@
               </linearGradient>
             </defs>
 
-            <!-- Antenne -->
             <line x1="80" y1="14" x2="80" y2="34" stroke="#6ee7b7" stroke-width="4.5" stroke-linecap="round" />
             <circle id="antennaOrb" cx="80" cy="12" r="7" fill="#34d399" />
 
-            <!-- Cou -->
             <rect x="67" y="96" width="26" height="10" rx="5" fill="rgba(255,255,255,0.18)" />
 
-            <!-- Épaules / Buste -->
             <path d="M34 144 C34 114, 52 104, 80 104 C108 104, 126 114, 126 144 Z" fill="url(#headGrad)" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" />
             <circle cx="80" cy="124" r="7" fill="#34d399" fill-opacity="0.85" />
 
-            <!-- Tête -->
             <rect x="28" y="34" width="104" height="66" rx="28" fill="url(#headGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="1.8" />
-
-            <!-- Visière -->
             <rect x="38" y="44" width="84" height="46" rx="19" fill="url(#visorGrad)" stroke="rgba(110,231,183,0.35)" stroke-width="1.2" />
 
-            <!-- Yeux -->
             <ellipse class="eye-anim" cx="61" cy="65" rx="8" ry="9.5" fill="#34d399" />
             <ellipse class="eye-anim" cx="99" cy="65" rx="8" ry="9.5" fill="#34d399" />
             <circle cx="58.5" cy="62" r="2.5" fill="#ecfdf5" />
             <circle cx="96.5" cy="62" r="2.5" fill="#ecfdf5" />
 
-            <!-- Bouche animée -->
             <ellipse class="mouth-anim" cx="80" cy="81" rx="10" ry="2.5" fill="#a7f3d0" />
           </svg>
         </div>
@@ -216,56 +206,42 @@
             </label>
           </div>
           <p id="robotLiveLine" class="text-xs sm:text-sm text-white/90 leading-snug line-clamp-3">
-            Salam ! Je suis SAMA. Dis-moi ce qu'on crée ou pose-moi ta question.
+            Bonjour ! Je suis SAMA. Décris le site ou l'application que tu veux créer.
           </p>
         </div>
       </div>
 
-      <!-- Fil de discussion en bulles transparentes -->
+      <!-- Fil de discussion -->
       <div id="messages" class="flex-1 min-h-0 overflow-y-auto px-1 py-1 space-y-2.5">
         <div class="apple-bubble-bot rounded-3xl px-4 py-3 text-xs sm:text-sm text-white/85 max-w-[90%]">
-          Tape une idée de site ou d'app (prix en FCFA, WhatsApp, Wave/OM) ou touche <strong>Réglages</strong> pour ajouter ta clé Gemini.
+          Dis-moi ce que tu souhaites créer (ex. : agence de voyage, boutique, portfolio) ou pose-moi une question.
         </div>
       </div>
-
-      <!-- Barre de saisie flottante style iOS -->
-      <form id="chatForm" class="shrink-0 apple-glass rounded-full p-1.5 pl-4 flex items-center gap-2">
-        <input
-          id="promptInput"
-          type="text"
-          autocomplete="off"
-          placeholder="Parle à SAMA..."
-          class="flex-1 min-w-0 bg-transparent text-sm text-white placeholder-white/45 focus:outline-none"
-        />
-        <button
-          id="btnSend"
-          type="submit"
-          class="px-4 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-semibold active:scale-95 transition shrink-0"
-        >
-          Envoyer
-        </button>
-      </form>
     </section>
 
-    <!-- VUE 2 : Aperçu Live & Code (plein écran quand basculé) -->
+    <!-- VUE 2 : Aperçu Live & Code -->
     <section id="previewSection" class="hidden flex-1 min-h-0 apple-glass rounded-[28px] flex flex-col overflow-hidden">
-      <div class="shrink-0 px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-1.5 bg-white/10 p-1 rounded-full">
-          <button id="tabPreview" type="button" class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-semibold">
-            Aperçu Live
+      <div class="shrink-0 px-3 py-2 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
+        <button
+          id="btnBackToRobot"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full bg-emerald-400 text-slate-950 font-bold active:scale-95 transition shrink-0"
+        >
+          ← Robot
+        </button>
+
+        <div class="flex items-center gap-1 bg-white/10 p-1 rounded-full">
+          <button id="tabPreview" type="button" class="px-2.5 py-1 rounded-full bg-white text-slate-950 font-semibold">
+            Aperçu
           </button>
-          <button id="tabCode" type="button" class="px-3 py-1 rounded-full text-white/75 hover:text-white">
+          <button id="tabCode" type="button" class="px-2.5 py-1 rounded-full text-white/75 hover:text-white">
             Code
           </button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="btnReload" type="button" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white/90">
-            Actualiser
-          </button>
-          <button id="btnBackToRobot" type="button" class="px-3 py-1.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-300/30">
-            Robot
-          </button>
-        </div>
+
+        <button id="btnReload" type="button" class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white/90 shrink-0">
+          ↻
+        </button>
       </div>
 
       <div id="errorBar" class="hidden items-center justify-between px-3.5 py-2 bg-rose-500/20 border-b border-rose-300/30 text-xs text-rose-100">
@@ -284,6 +260,24 @@
 
       <pre id="codeView" class="hidden flex-1 p-4 text-xs font-mono text-emerald-200 bg-black/40 overflow-auto"></pre>
     </section>
+
+    <!-- Barre de saisie permanente (accessible depuis le Robot ET depuis l'Aperçu) -->
+    <form id="chatForm" class="shrink-0 apple-glass rounded-full p-1.5 pl-4 flex items-center gap-2">
+      <input
+        id="promptInput"
+        type="text"
+        autocomplete="off"
+        placeholder="Parle à SAMA ou demande une modif..."
+        class="flex-1 min-w-0 bg-transparent text-sm text-white placeholder-white/45 focus:outline-none"
+      />
+      <button
+        id="btnSend"
+        type="submit"
+        class="px-4 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-semibold active:scale-95 transition shrink-0"
+      >
+        Envoyer
+      </button>
+    </form>
 
   </main>
 
@@ -401,7 +395,7 @@
       } else {
         chatSec.classList.add("hidden");
         prevSec.classList.remove("hidden");
-        btnToggle.textContent = "Robot";
+        btnToggle.textContent = "← Robot";
       }
 
       const iframe = document.getElementById("previewFrame");
@@ -412,13 +406,13 @@
       if (state.subTab === "preview") {
         iframe.classList.remove("hidden");
         codeView.classList.add("hidden");
-        tabPreview.className = "px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-semibold";
-        tabCode.className = "px-3 py-1 rounded-full text-white/75 hover:text-white";
+        tabPreview.className = "px-2.5 py-1 rounded-full bg-white text-slate-950 font-semibold";
+        tabCode.className = "px-2.5 py-1 rounded-full text-white/75 hover:text-white";
       } else {
         iframe.classList.add("hidden");
         codeView.classList.remove("hidden");
-        tabCode.className = "px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-semibold";
-        tabPreview.className = "px-3 py-1 rounded-full text-white/75 hover:text-white";
+        tabCode.className = "px-2.5 py-1 rounded-full bg-white text-slate-950 font-semibold";
+        tabPreview.className = "px-2.5 py-1 rounded-full text-white/75 hover:text-white";
         codeView.textContent = state.files.map((f) => `// --- ${f.path} ---\n${f.content}`).join("\n\n") || "// Aucun fichier généré";
       }
 
@@ -467,6 +461,10 @@
         throw new Error("Ajoute ta clé API Gemini dans Réglages > Clé Gemini.");
       }
 
+      const existingCode = state.files.length > 0
+        ? `\n\nCode actuel du projet à modifier si l'utilisateur demande un changement :\n${state.files[0].content}`
+        : "";
+
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(cleanKey)}`;
       const res = await fetch(endpoint, {
         method: "POST",
@@ -474,10 +472,10 @@
         body: JSON.stringify({
           system_instruction: {
             parts: [{
-              text: "Tu es SAMA, un assistant robot conversationnel fluide et direct adapté au Sénégal. Réponds UNIQUEMENT en JSON valide : {\"mode\":\"build\"|\"answer\",\"message\":\"...\",\"files\":[{\"path\":\"index.html\",\"content\":\"...\"}]}. Si mode='build', génère un HTML complet avec Tailwind CDN, prix en FCFA et bouton WhatsApp si pertinent. Sinon files=[]."
+              text: "Tu es SAMA, un assistant créatif et développeur web expert. Adapte-toi strictement à la langue, au pays, à la ville et à la devise demandés par l'utilisateur (ne force jamais un pays ou une ville s'il ne l'a pas demandé). Réponds UNIQUEMENT en JSON valide : {\"mode\":\"build\"|\"answer\",\"message\":\"...\",\"files\":[{\"path\":\"index.html\",\"content\":\"...\"}]}. Si l'utilisateur demande de créer ou modifier un site/page/app, mets mode='build' et génère un HTML complet, moderne et responsive avec Tailwind CDN. Sinon mets mode='answer' et files=[]."
             }]
           },
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          contents: [{ role: "user", parts: [{ text: prompt + existingCode }] }],
           generationConfig: { responseMimeType: "application/json" },
           ...(enableSearch ? { tools: [{ google_search: {} }] } : {}),
         }),
@@ -499,7 +497,7 @@
       document.getElementById("menuDrawer").classList.add("hidden");
       state.messages.push({ role: "user", content: prompt });
       state.loading = true;
-      setRobotState("thinking", "Je réfléchis à ta demande...");
+      setRobotState("thinking", "Je prépare ta réponse...");
       render();
 
       try {
@@ -531,6 +529,7 @@
           data.files.forEach((f) => map.set(f.path, f));
           state.files = Array.from(map.values());
           state.subTab = "preview";
+          state.view = "preview";
           refreshIframe();
         }
         if (typeof data.credits === "number") state.credits = data.credits;
@@ -607,7 +606,6 @@
     document.getElementById("btnReload").addEventListener("click", () => { refreshIframe(); render(); });
     document.getElementById("btnFixError").addEventListener("click", () => {
       if (state.lastError) {
-        state.view = "chat";
         sendPrompt(`Corrige cette erreur JavaScript : ${state.lastError}`);
       }
     });
