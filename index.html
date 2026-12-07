@@ -2,177 +2,275 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAMA AI — Robot Assistant & Studio Web</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SAMA AI — Studio & Robot</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-bg-strong: rgba(255, 255, 255, 0.14);
+      --glass-border: rgba(255, 255, 255, 0.18);
     }
-    @keyframes blinkEye {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.12); }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.20), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.14), transparent 48%),
+        #07090f;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
-    @keyframes talkWave {
-      0%, 100% { height: 6px; }
-      50% { height: 20px; }
+
+    .apple-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
-    .robot-float {
-      animation: floatSlow 3.4s ease-in-out infinite;
+
+    .apple-bubble-user {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.72), rgba(5, 150, 105, 0.58));
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(167, 243, 208, 0.35);
     }
-    .robot-eye {
+
+    .apple-bubble-bot {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    @keyframes robotHover {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(0.8deg); }
+    }
+
+    @keyframes eyeBlink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.65; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    @keyframes mouthTalk {
+      0%, 100% { rx: 10; ry: 2.5; }
+      50% { rx: 13; ry: 7; }
+    }
+
+    .robot-body-anim {
+      animation: robotHover 3.6s ease-in-out infinite;
+    }
+
+    .eye-anim {
       transform-box: fill-box;
       transform-origin: center;
-      animation: blinkEye 4.2s infinite;
+      animation: eyeBlink 4.5s infinite;
     }
-    .robot-thinking .robot-eye {
+
+    .is-thinking .eye-anim {
       animation: none;
       transform: scaleY(0.45);
     }
-    .talk-bar {
-      animation: talkWave 0.55s ease-in-out infinite;
+
+    .is-speaking .mouth-anim {
+      animation: mouthTalk 0.28s ease-in-out infinite;
     }
-    .talk-bar:nth-child(2) { animation-delay: 0.12s; }
-    .talk-bar:nth-child(3) { animation-delay: 0.24s; }
-    .talk-bar:nth-child(4) { animation-delay: 0.36s; }
+
+    .voice-ring {
+      animation: pulseRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden">
+<body class="text-white h-dvh flex flex-col overflow-hidden select-none">
 
-  <!-- En-tête -->
-  <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-emerald-400 text-slate-950 font-black flex items-center justify-center">
+  <!-- Barre supérieure épurée style iOS -->
+  <header class="shrink-0 px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-2xl apple-glass flex items-center justify-center font-bold text-emerald-300 text-base shrink-0">
         S
       </div>
-      <div>
+      <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <h1 class="font-bold text-sm text-white">SAMA AI</h1>
-          <a
-            href="https://leclercabelabraham001-sys.github.io/SAMA-AI/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-[11px] underline text-emerald-400 hover:text-emerald-300"
-          >
-            Aperçu GitHub Pages ↗
-          </a>
+          <h1 class="font-semibold text-[15px] tracking-tight truncate">SAMA AI</h1>
+          <span id="statusPill" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-300/25">
+            Prêt
+          </span>
         </div>
-        <p class="text-[11px] text-slate-400">Robot Conversationnel • Recherche & Création • Sénégal</p>
+        <p class="text-[11px] text-white/55 truncate">Dakar • Studio & Robot IA</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <button id="btnVoice" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-medium">
-        🔊 Voix : ON
+    <!-- Seulement 2 actions principales en haut -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        id="btnToggleView"
+        type="button"
+        class="px-3 py-1.5 rounded-full apple-glass text-xs font-medium text-white/90 active:scale-95 transition"
+      >
+        Aperçu
       </button>
-      <span id="creditsBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 text-xs font-medium">
-        15 crédits
-      </span>
-      <button id="btnApiKey" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">
-        Clé API
-      </button>
-      <button id="btnRecharge" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
-        Wave / OM
-      </button>
-      <button id="btnExport" type="button" disabled class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-semibold">
-        Exporter
+      <button
+        id="btnMenu"
+        type="button"
+        aria-label="Réglages et crédits"
+        class="px-3 py-1.5 rounded-full apple-glass text-xs font-medium text-white/90 active:scale-95 transition"
+      >
+        Réglages • <span id="headerCredits" class="text-amber-300 font-semibold">15</span>
       </button>
     </div>
   </header>
 
-  <!-- Corps : Robot + Chat à gauche, Aperçu Live à droite -->
-  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 overflow-hidden">
+  <!-- Panneau Réglages & Crédits (repliable pour garder l'écran propre) -->
+  <div id="menuDrawer" class="hidden fixed inset-x-3.5 top-14 z-30 rounded-3xl apple-glass p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs text-white/60">Solde disponible</p>
+        <p id="drawerCredits" class="text-lg font-bold text-amber-300">15 crédits</p>
+      </div>
+      <button id="btnCloseMenu" type="button" class="px-3 py-1 rounded-full bg-white/10 text-xs text-white/80">
+        Fermer
+      </button>
+    </div>
 
-    <!-- Colonne gauche : Présence physique du Robot + Discussion -->
-    <section class="lg:col-span-5 flex flex-col bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="grid grid-cols-2 gap-2">
+      <button id="btnVoice" type="button" class="py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-emerald-300">
+        🔊 Voix : Activée
+      </button>
+      <button id="btnApiKey" type="button" class="py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-white">
+        🔑 Clé Gemini
+      </button>
+      <button id="btnRecharge" type="button" class="py-2.5 px-3 rounded-2xl bg-amber-400/90 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+        Wave / Orange Money
+      </button>
+      <button id="btnExport" type="button" disabled class="py-2.5 px-3 rounded-2xl bg-emerald-500/80 disabled:opacity-35 text-white text-xs font-semibold">
+        Exporter HTML
+      </button>
+    </div>
+  </div>
 
-      <!-- Scène du Robot SAMA -->
-      <div class="relative bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border-b border-slate-800 px-4 py-3 flex items-center gap-4">
-        <div id="robotStage" class="robot-float shrink-0 w-24 h-24 flex items-center justify-center rounded-2xl bg-slate-900/90 border border-emerald-500/30 shadow-lg shadow-emerald-500/10">
-          <!-- SVG Robot SAMA AI -->
-          <svg viewBox="0 0 120 120" class="w-20 h-20" aria-label="Robot SAMA AI">
+  <!-- Conteneur principal fluide -->
+  <main class="flex-1 min-h-0 px-3.5 pb-3 flex flex-col gap-3 overflow-hidden">
+
+    <!-- VUE 1 : Robot grand & expressif + Bulles transparentes -->
+    <section id="chatSection" class="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+
+      <!-- Scène Robot agrandie style compagnon Apple -->
+      <div id="robotCard" class="shrink-0 rounded-[28px] apple-glass px-4 py-3 flex items-center gap-4 relative overflow-hidden">
+        <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center">
+          <div id="speakingPulse" class="hidden voice-ring absolute inset-2 rounded-full border-2 border-emerald-400/60"></div>
+          <svg id="robotSvg" viewBox="0 0 160 160" class="w-full h-full robot-body-anim" aria-label="Robot SAMA">
+            <defs>
+              <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+                <stop offset="100%" stop-color="#34d399" stop-opacity="0.10" />
+              </linearGradient>
+              <linearGradient id="visorGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#090d16" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+            </defs>
+
             <!-- Antenne -->
-            <line x1="60" y1="10" x2="60" y2="26" stroke="#34d399" stroke-width="4" stroke-linecap="round" />
-            <circle id="robotAntennaTip" cx="60" cy="9" r="5" fill="#34d399" />
+            <line x1="80" y1="14" x2="80" y2="34" stroke="#6ee7b7" stroke-width="4.5" stroke-linecap="round" />
+            <circle id="antennaOrb" cx="80" cy="12" r="7" fill="#34d399" />
+
+            <!-- Cou -->
+            <rect x="67" y="96" width="26" height="10" rx="5" fill="rgba(255,255,255,0.18)" />
+
+            <!-- Épaules / Buste -->
+            <path d="M34 144 C34 114, 52 104, 80 104 C108 104, 126 114, 126 144 Z" fill="url(#headGrad)" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" />
+            <circle cx="80" cy="124" r="7" fill="#34d399" fill-opacity="0.85" />
+
             <!-- Tête -->
-            <rect x="24" y="26" width="72" height="52" rx="16" fill="#0f172a" stroke="#34d399" stroke-width="3" />
-            <!-- Écran facial -->
-            <rect x="32" y="34" width="56" height="36" rx="10" fill="#020617" />
+            <rect x="28" y="34" width="104" height="66" rx="28" fill="url(#headGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="1.8" />
+
+            <!-- Visière -->
+            <rect x="38" y="44" width="84" height="46" rx="19" fill="url(#visorGrad)" stroke="rgba(110,231,183,0.35)" stroke-width="1.2" />
+
             <!-- Yeux -->
-            <ellipse class="robot-eye" cx="47" cy="49" rx="6" ry="7" fill="#34d399" />
-            <ellipse class="robot-eye" cx="73" cy="49" rx="6" ry="7" fill="#34d399" />
-            <!-- Bouche / Barre vocale -->
-            <rect id="robotMouth" x="48" y="60" width="24" height="4" rx="2" fill="#a7f3d0" />
-            <!-- Buste / Épaules -->
-            <rect x="34" y="82" width="52" height="24" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2" />
-            <circle cx="60" cy="94" r="5" fill="#10b981" />
+            <ellipse class="eye-anim" cx="61" cy="65" rx="8" ry="9.5" fill="#34d399" />
+            <ellipse class="eye-anim" cx="99" cy="65" rx="8" ry="9.5" fill="#34d399" />
+            <circle cx="58.5" cy="62" r="2.5" fill="#ecfdf5" />
+            <circle cx="96.5" cy="62" r="2.5" fill="#ecfdf5" />
+
+            <!-- Bouche animée -->
+            <ellipse class="mouth-anim" cx="80" cy="81" rx="10" ry="2.5" fill="#a7f3d0" />
           </svg>
         </div>
 
         <div class="flex-1 min-w-0 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span id="robotStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              ● En ligne — Prêt à parler
+            <span id="robotStateLabel" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+              SAMA • À l'écoute
             </span>
-            <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
-              <input id="toggleSearch" type="checkbox" class="rounded bg-slate-800 border-slate-700" />
+            <label class="flex items-center gap-1.5 text-[11px] text-white/75 cursor-pointer">
+              <input id="toggleSearch" type="checkbox" class="accent-emerald-400 rounded" />
               <span>Web</span>
             </label>
           </div>
-
-          <!-- Bulle de parole directe du robot -->
-          <div id="robotSpeechBubble" class="rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-xs text-slate-200 leading-relaxed">
-            Salam ! Moi c'est <strong class="text-emerald-400">SAMA</strong>. Parle-moi ici ou demande-moi de créer un site en direct avec prix en FCFA et WhatsApp.
-          </div>
-
-          <!-- Barres d'animation quand le robot parle -->
-          <div id="speakingBars" class="hidden items-center gap-1 h-5 pt-0.5">
-            <span class="talk-bar w-1.5 bg-emerald-400 rounded-full"></span>
-            <span class="talk-bar w-1.5 bg-emerald-400 rounded-full"></span>
-            <span class="talk-bar w-1.5 bg-emerald-400 rounded-full"></span>
-            <span class="talk-bar w-1.5 bg-emerald-400 rounded-full"></span>
-            <span class="text-[11px] text-emerald-300 ml-1.5">SAMA parle...</span>
-          </div>
+          <p id="robotLiveLine" class="text-xs sm:text-sm text-white/90 leading-snug line-clamp-3">
+            Salam ! Je suis SAMA. Dis-moi ce qu'on crée ou pose-moi ta question.
+          </p>
         </div>
       </div>
 
-      <!-- Historique conversationnel -->
-      <div id="messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-sm"></div>
+      <!-- Fil de discussion en bulles transparentes -->
+      <div id="messages" class="flex-1 min-h-0 overflow-y-auto px-1 py-1 space-y-2.5">
+        <div class="apple-bubble-bot rounded-3xl px-4 py-3 text-xs sm:text-sm text-white/85 max-w-[90%]">
+          Tape une idée de site ou d'app (prix en FCFA, WhatsApp, Wave/OM) ou touche <strong>Réglages</strong> pour ajouter ta clé Gemini.
+        </div>
+      </div>
 
-      <!-- Zone de saisie -->
-      <form id="chatForm" class="p-3 bg-slate-950/80 border-t border-slate-800 flex gap-2">
+      <!-- Barre de saisie flottante style iOS -->
+      <form id="chatForm" class="shrink-0 apple-glass rounded-full p-1.5 pl-4 flex items-center gap-2">
         <input
           id="promptInput"
           type="text"
-          placeholder="Dis quelque chose à SAMA ou demande un site..."
-          class="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+          autocomplete="off"
+          placeholder="Parle à SAMA..."
+          class="flex-1 min-w-0 bg-transparent text-sm text-white placeholder-white/45 focus:outline-none"
         />
-        <button id="btnSend" type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white">
-          Parler
+        <button
+          id="btnSend"
+          type="submit"
+          class="px-4 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-semibold active:scale-95 transition shrink-0"
+        >
+          Envoyer
         </button>
       </form>
     </section>
 
-    <!-- Colonne droite : Aperçu Live & Code -->
-    <section class="lg:col-span-7 flex flex-col bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-      <div class="flex items-center justify-between px-3.5 py-2 bg-slate-950 border-b border-slate-800 text-xs">
-        <div class="flex gap-2">
-          <button id="tabPreview" type="button" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium">
+    <!-- VUE 2 : Aperçu Live & Code (plein écran quand basculé) -->
+    <section id="previewSection" class="hidden flex-1 min-h-0 apple-glass rounded-[28px] flex flex-col overflow-hidden">
+      <div class="shrink-0 px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5 bg-white/10 p-1 rounded-full">
+          <button id="tabPreview" type="button" class="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-semibold">
             Aperçu Live
           </button>
-          <button id="tabCode" type="button" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">
+          <button id="tabCode" type="button" class="px-3 py-1 rounded-full text-white/75 hover:text-white">
             Code
           </button>
         </div>
-        <button id="btnReload" type="button" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">
-          Recharger
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="btnReload" type="button" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white/90">
+            Actualiser
+          </button>
+          <button id="btnBackToRobot" type="button" class="px-3 py-1.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-300/30">
+            Robot
+          </button>
+        </div>
       </div>
 
-      <div id="errorBar" class="hidden items-center justify-between px-3.5 py-2 bg-red-950 border-b border-red-800 text-xs text-red-200">
-        <span id="errorText" class="truncate"></span>
-        <button id="btnFixError" type="button" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold">
+      <div id="errorBar" class="hidden items-center justify-between px-3.5 py-2 bg-rose-500/20 border-b border-rose-300/30 text-xs text-rose-100">
+        <span id="errorText" class="truncate pr-2"></span>
+        <button id="btnFixError" type="button" class="px-2.5 py-1 rounded-full bg-rose-500 text-white font-semibold shrink-0">
           Corriger
         </button>
       </div>
@@ -184,81 +282,86 @@
         class="flex-1 w-full bg-white border-0"
       ></iframe>
 
-      <pre id="codeView" class="hidden flex-1 p-4 text-xs font-mono text-emerald-100 bg-slate-950 overflow-auto"></pre>
+      <pre id="codeView" class="hidden flex-1 p-4 text-xs font-mono text-emerald-200 bg-black/40 overflow-auto"></pre>
     </section>
+
   </main>
 
   <script>
+    function sanitizeApiKey(raw) {
+      if (!raw) return "";
+      return String(raw).trim().replace(/^["']+|["']+$/g, "").replace(/\s+/g, "");
+    }
+
+    const savedKey = sanitizeApiKey(localStorage.getItem("sama_gemini_key") || "");
+    if (savedKey !== (localStorage.getItem("sama_gemini_key") || "")) {
+      localStorage.setItem("sama_gemini_key", savedKey);
+    }
+
     const state = {
       userId: "utilisateur-test-1",
-      apiKey: localStorage.getItem("sama_gemini_key") || "",
+      apiKey: savedKey,
       voiceEnabled: true,
       credits: 15,
       messages: [],
       files: [],
-      tab: "preview",
+      view: "chat",     // "chat" | "preview"
+      subTab: "preview", // "preview" | "code"
       loading: false,
       speaking: false,
       lastError: null,
     };
 
-    function setRobotMood(mode) {
-      const stage = document.getElementById("robotStage");
-      const badge = document.getElementById("robotStatusBadge");
-      const bars = document.getElementById("speakingBars");
-      const mouth = document.getElementById("robotMouth");
-      const antenna = document.getElementById("robotAntennaTip");
+    function setRobotState(mode, lineText) {
+      const svg = document.getElementById("robotSvg");
+      const pulse = document.getElementById("speakingPulse");
+      const label = document.getElementById("robotStateLabel");
+      const pill = document.getElementById("statusPill");
+      const orb = document.getElementById("antennaOrb");
 
-      stage.classList.remove("robot-thinking");
-      bars.classList.add("hidden");
-      bars.classList.remove("flex");
-      mouth.setAttribute("x", "48");
-      mouth.setAttribute("y", "60");
-      mouth.setAttribute("width", "24");
-      mouth.setAttribute("height", "4");
-      mouth.setAttribute("rx", "2");
+      svg.classList.remove("is-thinking", "is-speaking");
+      pulse.classList.add("hidden");
 
       if (mode === "thinking") {
-        stage.classList.add("robot-thinking");
-        badge.textContent = "⏳ SAMA réfléchit...";
-        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
-        antenna.setAttribute("fill", "#fbbf24");
+        svg.classList.add("is-thinking");
+        label.textContent = "SAMA • Réflexion";
+        pill.textContent = "Réflexion";
+        orb.setAttribute("fill", "#fbbf24");
       } else if (mode === "speaking") {
-        badge.textContent = "🗣️ SAMA répond";
-        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
-        bars.classList.remove("hidden");
-        bars.classList.add("flex");
-        mouth.setAttribute("x", "46");
-        mouth.setAttribute("y", "58");
-        mouth.setAttribute("width", "28");
-        mouth.setAttribute("height", "8");
-        mouth.setAttribute("rx", "4");
-        antenna.setAttribute("fill", "#34d399");
+        svg.classList.add("is-speaking");
+        pulse.classList.remove("hidden");
+        label.textContent = "SAMA • En train de parler";
+        pill.textContent = "Parle";
+        orb.setAttribute("fill", "#34d399");
       } else {
-        badge.textContent = "● En ligne — Prêt à parler";
-        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        antenna.setAttribute("fill", "#34d399");
+        label.textContent = "SAMA • À l'écoute";
+        pill.textContent = "Prêt";
+        orb.setAttribute("fill", "#34d399");
+      }
+
+      if (lineText) {
+        document.getElementById("robotLiveLine").textContent = lineText;
       }
     }
 
-    function speakText(text) {
+    function speak(text) {
       if (!state.voiceEnabled || !("speechSynthesis" in window) || !text) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "fr-FR";
-        utter.rate = 1.02;
+        utter.rate = 1.03;
         utter.onstart = () => {
           state.speaking = true;
-          setRobotMood("speaking");
+          setRobotState("speaking");
         };
         utter.onend = () => {
           state.speaking = false;
-          if (!state.loading) setRobotMood("idle");
+          if (!state.loading) setRobotState("idle");
         };
         utter.onerror = () => {
           state.speaking = false;
-          if (!state.loading) setRobotMood("idle");
+          if (!state.loading) setRobotState("idle");
         };
         window.speechSynthesis.speak(utter);
       } catch (_) {}
@@ -272,7 +375,7 @@
       <\/script>`;
       const main = files.find((f) => f.path === "index.html") || files[0];
       if (!main) {
-        return `<!DOCTYPE html><html lang="fr"><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#090d16;color:#94a3b8;font-size:14px;">Demande au robot SAMA de créer un site pour voir l'aperçu ici.</body></html>`;
+        return `<!DOCTYPE html><html lang="fr"><body style="font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0b101b;color:#cbd5e1;font-size:14px;padding:20px;text-align:center;">Demande à SAMA de créer un site ou une application pour voir l'aperçu ici.</body></html>`;
       }
       return /<head[^>]*>/i.test(main.content)
         ? main.content.replace(/<head([^>]*)>/i, `<head$1>${trap}`)
@@ -280,26 +383,41 @@
     }
 
     function render() {
-      document.getElementById("creditsBadge").textContent = `${state.credits} crédits`;
+      document.getElementById("headerCredits").textContent = String(state.credits);
+      document.getElementById("drawerCredits").textContent = `${state.credits} crédits`;
       document.getElementById("btnExport").disabled = state.files.length === 0;
-      document.getElementById("btnVoice").textContent = state.voiceEnabled ? "🔊 Voix : ON" : "🔇 Voix : OFF";
+      document.getElementById("btnVoice").textContent = state.voiceEnabled ? "🔊 Voix : Activée" : "🔇 Voix : Coupée";
+
+      const chatSec = document.getElementById("chatSection");
+      const prevSec = document.getElementById("previewSection");
+      const btnToggle = document.getElementById("btnToggleView");
+
+      if (state.view === "chat") {
+        chatSec.classList.remove("hidden");
+        prevSec.classList.add("hidden");
+        btnToggle.textContent = state.files.length > 0 ? "Aperçu ●" : "Aperçu";
+      } else {
+        chatSec.classList.add("hidden");
+        prevSec.classList.remove("hidden");
+        btnToggle.textContent = "Robot";
+      }
 
       const iframe = document.getElementById("previewFrame");
       const codeView = document.getElementById("codeView");
       const tabPreview = document.getElementById("tabPreview");
       const tabCode = document.getElementById("tabCode");
 
-      if (state.tab === "preview") {
+      if (state.subTab === "preview") {
         iframe.classList.remove("hidden");
         codeView.classList.add("hidden");
-        tabPreview.className = "px-2.5 py-1 rounded bg-emerald-600 text-white font-medium";
-        tabCode.className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300";
+        tabPreview.className = "px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-semibold";
+        tabCode.className = "px-3 py-1 rounded-full text-white/75 hover:text-white";
       } else {
         iframe.classList.add("hidden");
         codeView.classList.remove("hidden");
-        tabCode.className = "px-2.5 py-1 rounded bg-emerald-600 text-white font-medium";
-        tabPreview.className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300";
-        codeView.textContent = state.files.map((f) => `// --- ${f.path} ---\n${f.content}`).join("\n\n") || "// Aucun code généré";
+        tabCode.className = "px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-semibold";
+        tabPreview.className = "px-3 py-1 rounded-full text-white/75 hover:text-white";
+        codeView.textContent = state.files.map((f) => `// --- ${f.path} ---\n${f.content}`).join("\n\n") || "// Aucun fichier généré";
       }
 
       const errorBar = document.getElementById("errorBar");
@@ -312,17 +430,19 @@
         errorBar.classList.remove("flex");
       }
 
-      const box = document.getElementById("messages");
-      box.innerHTML = "";
-      state.messages.forEach((m) => {
-        const div = document.createElement("div");
-        div.className = m.role === "user"
-          ? "ml-auto max-w-[85%] rounded-2xl px-3.5 py-2 bg-emerald-600 text-white whitespace-pre-wrap"
-          : "mr-auto max-w-[85%] rounded-2xl px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 whitespace-pre-wrap";
-        div.textContent = m.content;
-        box.appendChild(div);
-      });
-      box.scrollTop = box.scrollHeight;
+      if (state.messages.length > 0) {
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+        state.messages.forEach((m) => {
+          const div = document.createElement("div");
+          div.className = m.role === "user"
+            ? "ml-auto max-w-[84%] rounded-[22px] rounded-br-md px-4 py-2.5 apple-bubble-user text-white text-sm whitespace-pre-wrap"
+            : "mr-auto max-w-[88%] rounded-[22px] rounded-bl-md px-4 py-2.5 apple-bubble-bot text-white/95 text-sm whitespace-pre-wrap";
+          div.textContent = m.content;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
     }
 
     function refreshIframe() {
@@ -330,37 +450,54 @@
       document.getElementById("previewFrame").srcdoc = buildHtml(state.files);
     }
 
+    function extractJsonPayload(rawText) {
+      const cleaned = String(rawText || "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        return { mode: "answer", message: cleaned || "Réponse reçue.", files: [] };
+      }
+    }
+
     async function callGeminiDirect(prompt, enableSearch) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: {
-              parts: [{
-                text: "Tu es SAMA, un assistant robot conversationnel chaleureux et direct adapté au Sénégal. Réponds UNIQUEMENT en JSON valide : {\"mode\":\"build\"|\"answer\",\"message\":\"...\",\"files\":[{\"path\":\"index.html\",\"content\":\"...\"}]}. Si mode='build', génère un HTML complet avec Tailwind CDN, prix en FCFA et bouton WhatsApp si pertinent. Sinon files=[]."
-              }]
-            },
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json" },
-            ...(enableSearch ? { tools: [{ google_search: {} }] } : {}),
-          }),
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || "Erreur API Gemini");
-      return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+      const cleanKey = sanitizeApiKey(state.apiKey);
+      if (!cleanKey) {
+        throw new Error("Ajoute ta clé API Gemini dans Réglages > Clé Gemini.");
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{
+              text: "Tu es SAMA, un assistant robot conversationnel fluide et direct adapté au Sénégal. Réponds UNIQUEMENT en JSON valide : {\"mode\":\"build\"|\"answer\",\"message\":\"...\",\"files\":[{\"path\":\"index.html\",\"content\":\"...\"}]}. Si mode='build', génère un HTML complet avec Tailwind CDN, prix en FCFA et bouton WhatsApp si pertinent. Sinon files=[]."
+            }]
+          },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" },
+          ...(enableSearch ? { tools: [{ google_search: {} }] } : {}),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `Erreur Gemini (${res.status})`);
+      }
+
+      const textPart = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return extractJsonPayload(textPart);
     }
 
     async function sendPrompt(text) {
       const prompt = text.trim();
       if (!prompt || state.loading) return;
 
+      document.getElementById("menuDrawer").classList.add("hidden");
       state.messages.push({ role: "user", content: prompt });
       state.loading = true;
-      setRobotMood("thinking");
-      document.getElementById("robotSpeechBubble").textContent = "Je réfléchis à ta demande...";
+      setRobotState("thinking", "Je réfléchis à ta demande...");
       render();
 
       try {
@@ -381,33 +518,33 @@
               userId: state.userId,
             }),
           });
+          if (!res.ok) {
+            throw new Error("Ajoute ta clé Gemini dans Réglages > Clé Gemini pour discuter directement.");
+          }
           data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Ajoute ta Clé API ou lance le serveur /api/chat");
         }
 
         if (data.mode === "build" && Array.isArray(data.files) && data.files.length > 0) {
           const map = new Map(state.files.map((f) => [f.path, f]));
           data.files.forEach((f) => map.set(f.path, f));
           state.files = Array.from(map.values());
-          state.tab = "preview";
+          state.subTab = "preview";
           refreshIframe();
         }
         if (typeof data.credits === "number") state.credits = data.credits;
 
         const reply = data.message || "C'est fait !";
         state.messages.push({ role: "assistant", content: reply });
-        document.getElementById("robotSpeechBubble").textContent = reply;
-        setRobotMood("speaking");
-        speakText(reply);
+        setRobotState("speaking", reply);
+        speak(reply);
       } catch (err) {
-        const errMsg = `Erreur : ${err.message}`;
+        const errMsg = err.message || "Une erreur est survenue.";
         state.messages.push({ role: "assistant", content: errMsg });
-        document.getElementById("robotSpeechBubble").textContent = errMsg;
-        setRobotMood("idle");
+        setRobotState("idle", errMsg);
       } finally {
         state.loading = false;
         render();
-        if (!state.speaking) setRobotMood("idle");
+        if (!state.speaking) setRobotState("idle");
       }
     }
 
@@ -416,6 +553,24 @@
         state.lastError = event.data.msg;
         render();
       }
+    });
+
+    const drawer = document.getElementById("menuDrawer");
+    document.getElementById("btnMenu").addEventListener("click", () => {
+      drawer.classList.toggle("hidden");
+    });
+    document.getElementById("btnCloseMenu").addEventListener("click", () => {
+      drawer.classList.add("hidden");
+    });
+
+    document.getElementById("btnToggleView").addEventListener("click", () => {
+      drawer.classList.add("hidden");
+      state.view = state.view === "chat" ? "preview" : "chat";
+      render();
+    });
+    document.getElementById("btnBackToRobot").addEventListener("click", () => {
+      state.view = "chat";
+      render();
     });
 
     document.getElementById("btnVoice").addEventListener("click", () => {
@@ -427,10 +582,13 @@
     });
 
     document.getElementById("btnApiKey").addEventListener("click", () => {
-      const key = prompt("Entre ta clé API Gemini :", state.apiKey);
-      if (key !== null) {
-        state.apiKey = key.trim();
-        localStorage.setItem("sama_gemini_key", state.apiKey);
+      const input = prompt("Colle ta clé API Gemini :", state.apiKey);
+      if (input !== null) {
+        const cleaned = sanitizeApiKey(input);
+        state.apiKey = cleaned;
+        localStorage.setItem("sama_gemini_key", cleaned);
+        drawer.classList.add("hidden");
+        setRobotState("idle", cleaned ? "Clé Gemini enregistrée. On peut commencer !" : "Clé effacée.");
       }
     });
 
@@ -442,11 +600,14 @@
       sendPrompt(val);
     });
 
-    document.getElementById("tabPreview").addEventListener("click", () => { state.tab = "preview"; render(); });
-    document.getElementById("tabCode").addEventListener("click", () => { state.tab = "code"; render(); });
+    document.getElementById("tabPreview").addEventListener("click", () => { state.subTab = "preview"; render(); });
+    document.getElementById("tabCode").addEventListener("click", () => { state.subTab = "code"; render(); });
     document.getElementById("btnReload").addEventListener("click", () => { refreshIframe(); render(); });
     document.getElementById("btnFixError").addEventListener("click", () => {
-      if (state.lastError) sendPrompt(`Corrige cette erreur JavaScript : ${state.lastError}`);
+      if (state.lastError) {
+        state.view = "chat";
+        sendPrompt(`Corrige cette erreur JavaScript : ${state.lastError}`);
+      }
     });
 
     document.getElementById("btnExport").addEventListener("click", () => {
@@ -467,7 +628,7 @@
           body: JSON.stringify({ userId: state.userId, credits: 100, amountFcfa: 10000 }),
         });
         const data = await res.json();
-        if (!res.ok || !data.checkoutUrl) throw new Error(data.error || "Paiement via serveur PayDunya");
+        if (!res.ok || !data.checkoutUrl) throw new Error(data.error || "Recharge Wave / OM disponible dès connexion du serveur PayDunya.");
         window.location.href = data.checkoutUrl;
       } catch (err) {
         alert(err.message);
@@ -475,7 +636,7 @@
     });
 
     refreshIframe();
-    setRobotMood("idle");
+    setRobotState("idle");
     render();
   </script>
 </body>
