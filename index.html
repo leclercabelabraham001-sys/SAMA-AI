@@ -9,13 +9,23 @@
 <body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden">
 
   <!-- En-tête -->
-  <header class="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800">
+  <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-lg bg-emerald-400 text-slate-950 font-black flex items-center justify-center">
         S
       </div>
       <div>
-        <h1 class="font-bold text-sm text-white">SAMA AI</h1>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm text-white">SAMA AI</h1>
+          <a
+            href="https://leclercabelabraham001-sys.github.io/SAMA-AI/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[11px] underline text-emerald-400 hover:text-emerald-300"
+          >
+            Ouvrir l'aperçu GitHub Pages ↗
+          </a>
+        </div>
         <p class="text-[11px] text-slate-400">Recherche IA & Génération Web • Sénégal</p>
       </div>
     </div>
@@ -24,6 +34,9 @@
       <span id="creditsBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 text-xs font-medium">
         15 crédits
       </span>
+      <button id="btnApiKey" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">
+        Clé API
+      </button>
       <button id="btnRecharge" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
         Recharger (Wave / OM)
       </button>
@@ -103,6 +116,7 @@
   <script>
     const state = {
       userId: "utilisateur-test-1",
+      apiKey: localStorage.getItem("sama_gemini_key") || "",
       credits: 15,
       messages: [],
       files: [],
@@ -184,6 +198,29 @@
       document.getElementById("previewFrame").srcdoc = buildHtml(state.files);
     }
 
+    async function callGeminiDirect(prompt, enableSearch) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{
+                text: "Tu es SAMA AI. Réponds UNIQUEMENT en JSON valide : {\"mode\":\"build\"|\"answer\",\"message\":\"...\",\"files\":[{\"path\":\"index.html\",\"content\":\"...\"}]}. Si mode='build', génère un HTML complet avec Tailwind CDN, prix en FCFA et bouton WhatsApp si pertinent. Sinon files=[]."
+              }]
+            },
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" },
+            ...(enableSearch ? { tools: [{ google_search: {} }] } : {}),
+          }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || "Erreur API Gemini");
+      return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+    }
+
     async function sendPrompt(text) {
       const prompt = text.trim();
       if (!prompt || state.loading) return;
@@ -193,19 +230,26 @@
       render();
 
       try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt,
-            currentFiles: state.files,
-            history: state.messages.slice(-6),
-            enableSearch: document.getElementById("toggleSearch").checked,
-            userId: state.userId,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Erreur serveur");
+        const enableSearch = document.getElementById("toggleSearch").checked;
+        let data;
+
+        if (state.apiKey) {
+          data = await callGeminiDirect(prompt, enableSearch);
+        } else {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt,
+              currentFiles: state.files,
+              history: state.messages.slice(-6),
+              enableSearch,
+              userId: state.userId,
+            }),
+          });
+          data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Configure ta Clé API ou lance le serveur /api/chat");
+        }
 
         if (data.mode === "build" && Array.isArray(data.files) && data.files.length > 0) {
           const map = new Map(state.files.map((f) => [f.path, f]));
@@ -229,6 +273,14 @@
       if (event.data && event.data.type === "SAMA_ERR") {
         state.lastError = event.data.msg;
         render();
+      }
+    });
+
+    document.getElementById("btnApiKey").addEventListener("click", () => {
+      const key = prompt("Entre ta clé API Gemini (enregistrée localement) :", state.apiKey);
+      if (key !== null) {
+        state.apiKey = key.trim();
+        localStorage.setItem("sama_gemini_key", state.apiKey);
       }
     });
 
@@ -265,7 +317,7 @@
           body: JSON.stringify({ userId: state.userId, credits: 100, amountFcfa: 10000 }),
         });
         const data = await res.json();
-        if (!res.ok || !data.checkoutUrl) throw new Error(data.error || "Erreur paiement");
+        if (!res.ok || !data.checkoutUrl) throw new Error(data.error || "Paiement disponible via le serveur PayDunya");
         window.location.href = data.checkoutUrl;
       } catch (err) {
         alert(err.message);
