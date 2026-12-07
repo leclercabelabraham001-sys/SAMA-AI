@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAMA AI — Studio IA Recherche & Création Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- En-tête -->
+  <header class="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-emerald-400 text-slate-950 font-black flex items-center justify-center">
+        S
+      </div>
+      <div>
+        <h1 class="font-bold text-sm text-white">SAMA AI</h1>
+        <p class="text-[11px] text-slate-400">Recherche IA & Génération Web • Sénégal</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="creditsBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 text-xs font-medium">
+        15 crédits
+      </span>
+      <button id="btnRecharge" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+        Recharger (Wave / OM)
+      </button>
+      <button id="btnExport" type="button" disabled class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-semibold">
+        Exporter HTML
+      </button>
+    </div>
+  </header>
+
+  <!-- Zone principale : Chat à gauche, Aperçu & Code à droite -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 overflow-hidden">
+    
+    <!-- Chat -->
+    <section class="lg:col-span-5 flex flex-col bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-800 text-xs">
+        <span class="font-semibold text-slate-200">Assistant SAMA AI</span>
+        <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+          <input id="toggleSearch" type="checkbox" class="rounded bg-slate-800 border-slate-700" />
+          <span>Recherche Web</span>
+        </label>
+      </div>
+
+      <div id="messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm">
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1.5">
+          <p class="font-semibold text-emerald-400">Bienvenue sur SAMA AI</p>
+          <p class="text-slate-400">Exemple : « Crée un site vitrine pour une boutique à Dakar avec bouton WhatsApp et prix en FCFA. »</p>
+        </div>
+      </div>
+
+      <form id="chatForm" class="p-3 border-t border-slate-800 flex gap-2">
+        <input
+          id="promptInput"
+          type="text"
+          placeholder="Décris ton site, ton app ou pose une question..."
+          class="flex-1 rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+        />
+        <button id="btnSend" type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white">
+          Envoyer
+        </button>
+      </form>
+    </section>
+
+    <!-- Aperçu & Code -->
+    <section class="lg:col-span-7 flex flex-col bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2 bg-slate-950 border-b border-slate-800 text-xs">
+        <div class="flex gap-2">
+          <button id="tabPreview" type="button" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium">
+            Aperçu Live
+          </button>
+          <button id="tabCode" type="button" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">
+            Code
+          </button>
+        </div>
+        <button id="btnReload" type="button" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Recharger
+        </button>
+      </div>
+
+      <div id="errorBar" class="hidden items-center justify-between px-3.5 py-2 bg-red-950 border-b border-red-800 text-xs text-red-200">
+        <span id="errorText" class="truncate"></span>
+        <button id="btnFixError" type="button" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold">
+          Corriger
+        </button>
+      </div>
+
+      <iframe
+        id="previewFrame"
+        title="Aperçu SAMA AI"
+        sandbox="allow-scripts allow-forms allow-modals"
+        class="flex-1 w-full bg-white border-0"
+      ></iframe>
+
+      <pre id="codeView" class="hidden flex-1 p-4 text-xs font-mono text-emerald-100 bg-slate-950 overflow-auto"></pre>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      userId: "utilisateur-test-1",
+      credits: 15,
+      messages: [],
+      files: [],
+      tab: "preview",
+      loading: false,
+      lastError: null,
+    };
+
+    function buildHtml(files) {
+      const trap = `<script>
+        window.addEventListener("error", function(e) {
+          window.parent.postMessage({ type: "SAMA_ERR", msg: e.message + " (ligne " + e.lineno + ")" }, "*");
+        });
+      <\/script>`;
+      const main = files.find((f) => f.path === "index.html") || files[0];
+      if (!main) {
+        return `<!DOCTYPE html><html lang="fr"><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#090d16;color:#94a3b8;font-size:14px;">L'aperçu de ton site apparaîtra ici dès que SAMA AI l'aura généré.</body></html>`;
+      }
+      return /<head[^>]*>/i.test(main.content)
+        ? main.content.replace(/<head([^>]*)>/i, `<head$1>${trap}`)
+        : trap + main.content;
+    }
+
+    function render() {
+      document.getElementById("creditsBadge").textContent = `${state.credits} crédits`;
+      document.getElementById("btnExport").disabled = state.files.length === 0;
+
+      const iframe = document.getElementById("previewFrame");
+      const codeView = document.getElementById("codeView");
+      const tabPreview = document.getElementById("tabPreview");
+      const tabCode = document.getElementById("tabCode");
+
+      if (state.tab === "preview") {
+        iframe.classList.remove("hidden");
+        codeView.classList.add("hidden");
+        tabPreview.className = "px-2.5 py-1 rounded bg-emerald-600 text-white font-medium";
+        tabCode.className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300";
+      } else {
+        iframe.classList.add("hidden");
+        codeView.classList.remove("hidden");
+        tabCode.className = "px-2.5 py-1 rounded bg-emerald-600 text-white font-medium";
+        tabPreview.className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300";
+        codeView.textContent = state.files.map((f) => `// --- ${f.path} ---\n${f.content}`).join("\n\n") || "// Aucun code généré";
+      }
+
+      const errorBar = document.getElementById("errorBar");
+      if (state.lastError) {
+        errorBar.classList.remove("hidden");
+        errorBar.classList.add("flex");
+        document.getElementById("errorText").textContent = `Erreur : ${state.lastError}`;
+      } else {
+        errorBar.classList.add("hidden");
+        errorBar.classList.remove("flex");
+      }
+
+      if (state.messages.length > 0) {
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+        state.messages.forEach((m) => {
+          const div = document.createElement("div");
+          div.className = m.role === "user"
+            ? "ml-auto max-w-[85%] rounded-2xl px-3.5 py-2 bg-emerald-600 text-white whitespace-pre-wrap"
+            : "mr-auto max-w-[85%] rounded-2xl px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 whitespace-pre-wrap";
+          div.textContent = m.content;
+          box.appendChild(div);
+        });
+        if (state.loading) {
+          const load = document.createElement("div");
+          load.className = "text-xs text-emerald-400";
+          load.textContent = "SAMA AI travaille...";
+          box.appendChild(load);
+        }
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function refreshIframe() {
+      state.lastError = null;
+      document.getElementById("previewFrame").srcdoc = buildHtml(state.files);
+    }
+
+    async function sendPrompt(text) {
+      const prompt = text.trim();
+      if (!prompt || state.loading) return;
+
+      state.messages.push({ role: "user", content: prompt });
+      state.loading = true;
+      render();
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            currentFiles: state.files,
+            history: state.messages.slice(-6),
+            enableSearch: document.getElementById("toggleSearch").checked,
+            userId: state.userId,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Erreur serveur");
+
+        if (data.mode === "build" && Array.isArray(data.files) && data.files.length > 0) {
+          const map = new Map(state.files.map((f) => [f.path, f]));
+          data.files.forEach((f) => map.set(f.path, f));
+          state.files = Array.from(map.values());
+          state.tab = "preview";
+          refreshIframe();
+        }
+        if (typeof data.credits === "number") state.credits = data.credits;
+
+        state.messages.push({ role: "assistant", content: data.message || "C'est fait." });
+      } catch (err) {
+        state.messages.push({ role: "assistant", content: `Erreur : ${err.message}` });
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "SAMA_ERR") {
+        state.lastError = event.data.msg;
+        render();
+      }
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("promptInput");
+      const val = input.value;
+      input.value = "";
+      sendPrompt(val);
+    });
+
+    document.getElementById("tabPreview").addEventListener("click", () => { state.tab = "preview"; render(); });
+    document.getElementById("tabCode").addEventListener("click", () => { state.tab = "code"; render(); });
+    document.getElementById("btnReload").addEventListener("click", () => { refreshIframe(); render(); });
+    document.getElementById("btnFixError").addEventListener("click", () => {
+      if (state.lastError) sendPrompt(`Corrige cette erreur JavaScript : ${state.lastError}`);
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([buildHtml(state.files)], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sama-ai-site.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnRecharge").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/payments/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: state.userId, credits: 100, amountFcfa: 10000 }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.checkoutUrl) throw new Error(data.error || "Erreur paiement");
+        window.location.href = data.checkoutUrl;
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    refreshIframe();
+    render();
+  </script>
+</body>
+</html>
