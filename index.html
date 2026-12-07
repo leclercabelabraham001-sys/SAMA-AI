@@ -288,6 +288,8 @@
   </main>
 
   <script>
+    const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
     function sanitizeApiKey(raw) {
       if (!raw) return "";
       return String(raw).trim().replace(/^["']+|["']+$/g, "").replace(/\s+/g, "");
@@ -305,8 +307,8 @@
       credits: 15,
       messages: [],
       files: [],
-      view: "chat",     // "chat" | "preview"
-      subTab: "preview", // "preview" | "code"
+      view: "chat",
+      subTab: "preview",
       loading: false,
       speaking: false,
       lastError: null,
@@ -465,7 +467,7 @@
         throw new Error("Ajoute ta clé API Gemini dans Réglages > Clé Gemini.");
       }
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(cleanKey)}`;
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
